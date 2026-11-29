@@ -1,0 +1,254 @@
+:root {
+  --fosforo: #7dffb0;
+  --cian: #5ee7ff;
+  --ambar: #ffb347;
+  --rojo: #ff5d5d;
+  --fondo-panel: rgba(8, 12, 18, 0.85);
+  font-family: 'Rajdhani', system-ui, sans-serif;
+  color: #e4f3ff;
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+#mundo {
+  position: fixed;
+  inset: 0;
+  cursor: grab;
+}
+
+/* HUD proyectado en el cristal */
+
+#hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  font-family: 'Share Tech Mono', monospace;
+  color: var(--fosforo);
+  text-shadow: 0 0 6px rgba(125, 255, 176, 0.8);
+}
+
+#hud-mira {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 1.4rem;
+}
+
+.marca {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 2rem;
+}
+
+#hud-guia { color: var(--ambar); text-shadow: 0 0 6px rgba(255, 179, 71, 0.8); }
+
+#hud-estacion { color: var(--cian); text-align: center; line-height: 1; }
+#hud-estacion small, #hud-satelite small { display: block; font-size: 0.8rem; white-space: nowrap; }
+#hud-satelite { color: #ffd76e; text-align: center; line-height: 1; }
+
+/* Telemetría de la cámara exterior, al estilo de las retransmisiones */
+
+#telemetria {
+  position: fixed;
+  left: 50%;
+  bottom: 4vh;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+  padding: 0.7rem 1.6rem;
+  border-radius: 6px;
+  background: rgba(6, 10, 16, 0.78);
+  font-family: 'Share Tech Mono', monospace;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  color: #9fb4cc;
+}
+
+#telemetria b { color: #fff; font-weight: 400; }
+#tel-reloj { font-size: 1.4rem; }
+
+/* Escala de altitud */
+
+#progreso {
+  position: fixed;
+  right: 2.5vw;
+  top: 12vh;
+  height: 45vh;
+  width: 4px;
+  background: linear-gradient(#000, #1f5f9e);
+  border-radius: 2px;
+}
+
+#progreso span {
+  position: absolute;
+  right: 12px;
+  transform: translateY(50%);
+  font-size: 0.8rem;
+  color: #c4d3e3;
+  white-space: nowrap;
+  text-shadow: 0 0 3px #000;
+}
+
+#marcador-nave {
+  position: absolute;
+  left: -6px;
+  width: 16px;
+  height: 4px;
+  background: var(--ambar);
+  transform: translateY(50%);
+}
+
+/* Asistente y cámara */
+
+#asistente,
+#camara {
+  position: fixed;
+  top: 9vh;
+  width: 19rem;
+  padding: 0.8rem 1rem;
+  border-radius: 8px;
+  background: var(--fondo-panel);
+  border-left: 4px solid #7f93ab;
+}
+
+#asistente { right: 8vw; }
+#camara { left: 5vw; border-left-color: var(--cian); }
+
+#asistente[data-estado='LISTENING'] { border-left-color: var(--cian); }
+#asistente[data-estado='PROCESSING'],
+#asistente[data-estado='CONFIRMATION_REQUIRED'] { border-left-color: var(--ambar); }
+#asistente[data-estado='EXECUTED'] { border-left-color: var(--fosforo); }
+#asistente[data-estado='ERROR'] { border-left-color: var(--rojo); }
+
+#estado-codigo { font-family: 'Share Tech Mono', monospace; }
+#asistente p { margin: 0.4rem 0 0; }
+#transcripcion { color: #9fb4cc; font-size: 0.9rem; }
+
+#confirmacion {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+#confirmacion button { flex: 1; font-size: 0.85rem; padding: 0.4rem; }
+
+#lienzo-camara { width: 100%; border-radius: 6px; }
+#camara p { margin: 0.4rem 0 0; }
+#video { display: none; }
+
+#creditos {
+  position: fixed;
+  right: 0.6rem;
+  bottom: 0.3rem;
+  margin: 0;
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.55);
+  pointer-events: none;
+}
+
+/* Avisos de la misión */
+
+#aviso {
+  position: fixed;
+  top: 30vh;
+  width: 100%;
+  text-align: center;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: clamp(1.3rem, 2.6vw, 2.2rem);
+  color: #fff;
+  text-shadow: 0 0 4px #000, 0 0 16px rgba(0, 0, 0, 0.8);
+  opacity: 0;
+  pointer-events: none;
+}
+
+#aviso.visible { animation: aviso 4s ease-out; }
+#aviso.fijo { opacity: 1; animation: none; }
+
+@keyframes aviso {
+  8%, 75% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Pantalla de inicio */
+
+#inicio {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(2, 6, 14, 0.75);
+  backdrop-filter: blur(4px);
+  overflow-y: auto;
+}
+
+.tarjeta {
+  max-width: 62rem;
+  padding: 2rem;
+  border-radius: 14px;
+  background: #0b111c;
+  border: 1px solid #22324a;
+}
+
+h1 {
+  margin: 0;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 2.6rem;
+  letter-spacing: 0.25em;
+  color: var(--cian);
+}
+
+h2 { font-size: 1.15rem; margin: 0 0 0.4rem; }
+
+.subtitulo { font-size: 1.15rem; color: #b5c6da; }
+
+.consejo {
+  padding: 0.6rem 0.9rem;
+  border-left: 3px solid var(--ambar);
+  background: rgba(255, 179, 71, 0.08);
+  color: #e8d6b8;
+}
+
+.columnas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.columnas ul { margin: 0; padding-left: 1.1rem; color: #b5c6da; }
+
+fieldset {
+  border: 1px solid #22324a;
+  border-radius: 10px;
+  display: grid;
+  gap: 0.5rem;
+}
+
+button {
+  font: inherit;
+  font-weight: 700;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  color: #04121a;
+  background: var(--cian);
+}
+
+#empezar:disabled { opacity: 0.6; cursor: wait; }
+
+#empezar {
+  margin-top: 1.5rem;
+  padding: 0.8rem 2rem;
+  font-size: 1.1rem;
+}

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Astra-1 · Simulador de despegue</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilos.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="mundo"></canvas>
+
+  <div id="hud" aria-hidden="true">
+    <span id="hud-mira">—+—</span>
+    <span id="hud-velocidad" class="marca" hidden>⊕</span>
+    <span id="hud-guia" class="marca" hidden>◇</span>
+    <span id="hud-satelite" class="marca" hidden>△<small><span id="nombre-satelite"></span> <b id="distancia-satelite"></b></small></span>
+    <span id="hud-estacion" class="marca" hidden>□<small>ESTACIÓN <b id="distancia-estacion"></b></small></span>
+  </div>
+
+  <div id="telemetria" hidden>
+    <b id="tel-reloj">T+ 00:00</b>
+    <span id="tel-etapa">ETAPA 1</span>
+    <span>VELOCIDAD <b id="tel-velocidad">0 km/h</b></span>
+    <span>ALTITUD <b id="tel-altitud">0.0 km</b></span>
+  </div>
+
+  <div id="progreso" aria-label="Altitud">
+    <span style="bottom: 82%">Kármán · 100 km</span>
+    <span style="bottom: 28%">Max Q · 12 km</span>
+    <span style="bottom: 14%">Nubes · 3 km</span>
+    <i id="marcador-nave"></i>
+  </div>
+
+  <aside id="asistente" data-estado="IDLE">
+    <div><b id="estado-codigo">IDLE</b> <span id="estado-texto">En espera</span></div>
+    <p id="asistente-mensaje"></p>
+    <p id="transcripcion"></p>
+    <div id="confirmacion" hidden>
+      <button id="confirmar">Confirmar (Intro · «sí»)</button>
+      <button id="cancelar">Cancelar (Esc · «no»)</button>
+    </div>
+  </aside>
+
+  <aside id="camara" hidden>
+    <canvas id="lienzo-camara" width="320" height="240"></canvas>
+    <p id="gesto"></p>
+    <video id="video" playsinline muted></video>
+  </aside>
+
+  <div id="aviso"></div>
+
+  <p id="creditos">Modelos 3D: NASA · Tierra: NASA Blue Marble y Black Marble · Imágenes de satélite: Esri, Maxar, Earthstar Geographics · Edificios: © colaboradores de OpenStreetMap</p>
+
+  <section id="inicio">
+    <div class="tarjeta">
+      <h1>ASTRA-1</h1>
+      <p class="subtitulo">Estás en la cabina de una lanzadera espacial en Cabo Cañaveral. Despega, haz el giro gravitatorio hacia el este,
+        cruza la línea de Kármán (100 km) y, si te queda combustible, ponte en órbita.</p>
+
+      <div class="columnas">
+        <div>
+          <h2>✋ Gestos</h2>
+          <ul>
+            <li>Mano derecha: palanca. Muévela para apuntar e inclínala para girar.</li>
+            <li>Mano izquierda: potencia. Cuanto más alta, más empuje.</li>
+            <li>La palanca se centra donde levantas la mano. Al soltarla, la nave mantiene la actitud.</li>
+            <li>👍 despegar · ✌️ piloto automático · ✊ soltar la palanca</li>
+          </ul>
+        </div>
+        <div>
+          <h2>🎙️ Voz</h2>
+          <ul>
+            <li>«despegue», «potencia máxima»</li>
+            <li>«más / menos potencia», «corta el motor»</li>
+            <li>«piloto automático», «progrado», «retrógrado», «reentrada», «mantener»</li>
+            <li>«cámara exterior», «cámara interior», «reinicia»</li>
+          </ul>
+        </div>
+        <div>
+          <h2>⌨️ Teclado y ratón</h2>
+          <ul>
+            <li>W/S cabeceo · A/D guiñada · Q/E alabeo</li>
+            <li>R/F potencia · Espacio despegar · X cortar motor</li>
+            <li>T piloto automático · P progrado · O retrógrado · I reentrada · C mantener · N reiniciar</li>
+            <li>V cambia entre cabina y cámara exterior</li>
+            <li>Arrastra para mirar alrededor · doble clic centra</li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="consejo">Cómo volar: el mando es <b>fly-by-wire</b>. La palanca pide giro y, al soltarla, la nave mantiene la actitud sola.
+        Mantén el morro sobre el rombo <b>◇</b> del cristal (la guía de ascenso) y no te alejes del círculo <b>⊕</b> (hacia dónde vas):
+        si fuerzas el ángulo de ataque cerca de Max Q, la lanzadera se parte. Con el piloto automático la nave llega sola a órbita, donde te espera una estación espacial (el cuadrado □ del cristal).</p>
+
+      <fieldset>
+        <legend>Permisos (puedes jugar solo con el teclado)</legend>
+        <label><input type="checkbox" id="usar-camara">
+          Usar la cámara. Las imágenes se analizan en tu navegador y no se guardan ni se envían.</label>
+        <label><input type="checkbox" id="usar-microfono">
+          Usar el micrófono. Chrome envía el audio a su servicio de reconocimiento y la aplicación no lo guarda.</label>
+      </fieldset>
+
+      <button id="empezar" disabled>Cargando modelos de la NASA…</button>
+    </div>
+  </section>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
