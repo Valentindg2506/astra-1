@@ -2,7 +2,11 @@
 
 Simulador de lanzamiento espacial. Estás en la cabina de una lanzadera al estilo de la NASA (orbitador, tanque externo y dos aceleradores sólidos) en Cabo Cañaveral: cuenta atrás, despegue, giro gravitatorio hacia el este, Max Q, línea de Kármán (100 km) y, si lo haces bien, órbita. Durante todo el vuelo pilotas con **gestos de las manos**, con **órdenes de voz** o con el **teclado y el ratón**.
 
-## Cómo ejecutarlo
+## Pruébalo
+
+Está publicado en **https://valentindg2506.github.io/astra-1/**. Ábrelo en **Google Chrome**, que es el navegador que reconoce voz.
+
+## Cómo ejecutarlo en local
 
 Los módulos de JavaScript y la cámara necesitan un servidor local:
 
